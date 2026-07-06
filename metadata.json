@@ -1,0 +1,6 @@
+{
+  "name": "Metro Street QR Menu",
+  "description": "Instantly scan QR codes or browse menus and current prices for Metro Street shops, including Cafe, Ice Cream & Shakes, Biryani, and Pizza & Burgers.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
