@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, Star, Coffee, Sparkles, Utensils, Award, Cookie, Cake, Layers, ChevronRight, Flame, Leaf, Clock, ChefHat, Search } from "lucide-react";
+import { ChevronLeft, Star, Coffee, Sparkles, Utensils, Award, Cookie, Layers, ChevronRight, Flame, Leaf, Clock, ChefHat, Search } from "lucide-react";
 import { ShopInfo } from "../data";
 import chaiImg from "../../images/chai.jpg";
 import biscuitsImg from "../../images/biscuits.jpg";
@@ -10,19 +10,13 @@ import scoopsImg from "../../images/scoops.jpg";
 import milkshakeImg from "../../images/milkshake.jpg";
 import waffleImg from "../../images/waffle.jpg";
 
+import biryaniBannerImg from "../../images/biryani.jpg";
 import biryaniImg from "../../images/chicken biryani.jpg";
-import indoorCricketImg from "../../images/indoor cricket.jpg";
 
 interface ShopViewProps {
   shop: ShopInfo;
   onBackToStreet: () => void;
 }
-
-const ItemCardPlaceholder = ({ className }: { className?: string }) => (
-  <div className={`rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-200 shadow-inner flex items-center justify-center ${className}`}>
-    <Cookie className="h-5 w-5 text-[#a04100]" />
-  </div>
-);
 
 // 1. High-Impact Image Slider Data
 const CAROUSEL_SLIDES = [
@@ -42,7 +36,10 @@ const CAROUSEL_SLIDES = [
     title: "Traditional Samosa",
   },
 ];
+
 // 2. Specialized Menus for other shops so they look just as stunning
+// Note: "biryani" and "pizza_burger" are handled by their own dedicated views below,
+// so only shop types that fall through to the generic renderer belong here.
 const GENERIC_SHOPS_DATA: Record<
   string,
   {
@@ -91,136 +88,6 @@ const GENERIC_SHOPS_DATA: Record<
             description: "Egg-rich warm bubble waffle drizzled with premium hazelnut spread",
             image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&q=80&w=600"
           }
-        ]
-      }
-    ]
-  },
-  biryani: {
-    brandName: "Royal Nizami",
-    heroImage: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&q=80&w=1200",
-    themeColor: "#1A5F3A",
-    accentBg: "bg-[#1A5F3A]",
-    sections: [
-      {
-        title: "Darbar Specialties",
-        label: "Royal Classics",
-        items: [
-          {
-            name: "Royal Mutton Dum Biryani",
-            price: "₹280",
-            description: "Tender mountain goat slow-cooked with basmati rice, rare spices, and saffron",
-            image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=600"
-          },
-          {
-            name: "Saffron Chicken Biryani",
-            price: "₹220",
-            description: "Juicy marinated chicken dum-layered with aromatic Basmati and saffron",
-            image: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&q=80&w=600"
-          }
-        ]
-      }
-    ]
-  },
-  pizza_burger: {
-    brandName: "Pizzas & Burgers",
-    heroImage: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=1200",
-    themeColor: "#ea580c",
-    accentBg: "bg-orange-600",
-    sections: [
-      {
-        title: "Chicken Pizzas",
-        label: "Freshly Baked",
-        items: [
-          { name: "Chicken Tandoori Pizza", price: "₹160", description: "Spiced tandoori chicken, mozzarella, bell peppers, onions", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Peri Peri Pizza", price: "₹160", description: "Fiery peri peri chicken chunks, sliced jalapeños, onions", image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken BBQ Pizza", price: "₹160", description: "Smoky BBQ chicken, sweet corn, cilantro, red onion", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Mexican Pizza", price: "₹160", description: "Spiced chicken, tomatoes, peppers, sweet corn, jalapeños", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Schezwan Pizza", price: "₹160", description: "Zesty Schezwan chicken, spring onions, capsicum, extra cheese", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Special Pizza", price: "₹180", description: "Chef's special loaded chicken toppings with signature cheese blend", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" }
-        ]
-      },
-      {
-        title: "Veg Pizzas",
-        label: "Veg Delights",
-        items: [
-          { name: "Veg Paneer Pizza", price: "₹150", description: "Fresh paneer cubes, capsicum, onion, green chillies", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Tandoori Pizza", price: "₹150", description: "Aromatic tandoori paneer, onions, golden corn, capsicum", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Peri Peri Pizza", price: "₹150", description: "Spiced veggies with fiery peri peri sauce drizzle", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Schezwan Pizza", price: "₹150", description: "Spicy schezwan base, loaded onions, sweet corn, capsicum", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Mexican Pizza", price: "₹150", description: "Loaded black olives, jalapeños, sweet corn, juicy tomatoes", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Special Pizza", price: "₹170", description: "Ultimate double cheese loaded vegetarian masterpiece", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" }
-        ]
-      },
-      {
-        title: "Burgers",
-        label: "Gourmet Buns",
-        items: [
-          { name: "Chicken Schezwan Burger", price: "₹99", description: "Crispy chicken patty with spicy schezwan sauce and fresh lettuce", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Tandoori Burger", price: "₹99", description: "Grilled tandoori chicken patty, mint mayo, sliced onion", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Peri Peri Burger", price: "₹99", description: "Zesty peri-peri seasoned chicken patty, creamy mayo, lettuce", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Cheese Burger", price: "₹119", description: "Double cheese slice, crispy chicken patty, tomatoes, gherkins", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Special Burger", price: "₹129", description: "Chef's jumbo stacked chicken burger with premium toppings", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Tandoori Burger", price: "₹79", description: "Crispy veg patty, traditional tandoori sauce, onions, tomatoes", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Peri Peri Burger", price: "₹79", description: "Spiced veggie patty, peri peri mayonnaise, crisp lettuce", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Schezwan Burger", price: "₹79", description: "Crispy fried veggie patty drenched in hot schezwan sauce", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Cheese Burger", price: "₹99", description: "Classic cheese-topped crispy veg patty with cream sauce", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Special Burger", price: "₹109", description: "Double decker veg burger with caramelized onions and gourmet sauce", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=300" }
-        ]
-      },
-      {
-        title: "Sandwiches",
-        label: "Toasted & Grilled",
-        items: [
-          { name: "Chicken Tandoori Sandwich", price: "₹109", description: "Grilled bread with diced tandoori chicken, onion, capsicum", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Peri Peri Sandwich", price: "₹109", description: "Spicy peri peri chicken filling between perfectly buttered grilled bread", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Cheese Sandwich", price: "₹109", description: "Warm pulled chicken layered with melted cheddar and mozzarella", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Schezwan Sandwich", price: "₹119", description: "Crisp sandwich stuffed with fiery Schezwan-infused chicken", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Special Sandwich", price: "₹129", description: "Club sandwich style loaded chicken with fried egg option", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Tandoori Sandwich", price: "₹99", description: "Spiced potato and paneer tandoori mix, onions, grilled to crispness", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Peri Peri Sandwich", price: "₹99", description: "Grilled sandwich with zesty peri-peri seasoned fresh farm vegetables", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Paneer Sandwich", price: "₹99", description: "Crumbled paneer bhurji stuffed between perfectly grilled gold slices", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Schezwan Sandwich", price: "₹99", description: "Toasted slices containing schezwan veggies and cheese", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Cheese Sandwich", price: "₹119", description: "Double-decked grilled sandwich oozing with cheese", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Special Sandwich", price: "₹129", description: "Premium club style sandwich with loaded vegetables and cheese", image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&q=80&w=300" }
-        ]
-      },
-      {
-        title: "Pastas",
-        label: "Rich & Creamy",
-        items: [
-          { name: "Chicken White Pasta", price: "₹160", description: "Tender chicken cooked in rich parmesan white cream sauce", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Red Pasta", price: "₹160", description: "Spicy arrabbiata tomato sauce cooked chicken penne pasta", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Green Pasta", price: "₹160", description: "Savory basil-pesto infused cream chicken pasta", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken White Cheese Pasta", price: "₹170", description: "Chicken penne drowned in melted mozzarella and creamy alfredo", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Red Cheese Pasta", price: "₹170", description: "Baked cheesy tomato-basil penne with spicy chicken cubes", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Chicken Green Cheese Pasta", price: "₹170", description: "Pesto sauce pasta with baked chicken and double cheesy cover", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg White Pasta", price: "₹140", description: "Broccoli, sweet corn, peppers in velvety white cheese sauce", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Green Pasta", price: "₹140", description: "Broccoli and sweet corn in aromatic herb-pesto cream", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Red Pasta", price: "₹140", description: "Spicy tangy tomato sauce penne with olives and capsicum", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg White Cheese Pasta", price: "₹150", description: "Rich creamy baked vegetable penne loaded with cheese", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Green Cheese Pasta", price: "₹150", description: "Creamy baked pesto vegetable penne with double cheesy crust", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Red Cheese Pasta", price: "₹150", description: "Tangy red penne baked with loaded fresh farm veggies and cheddar", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=300" }
-        ]
-      },
-      {
-        title: "Sides & French Fries",
-        label: "Quick Nibbles",
-        items: [
-          { name: "Chicken Nuggets (8 Pcs)", price: "₹140", description: "Crispy golden fried breaded tender chicken nuggets", image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&q=80&w=300" },
-          { name: "Veg Nuggets (8 Pcs)", price: "₹120", description: "Bite-sized delicious crispy fried vegetable loaded bites", image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&q=80&w=300" },
-          { name: "French Fries (Plain) - Small", price: "₹80", description: "Crisp salted golden classic cut potato fries", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=300" },
-          { name: "French Fries (Peri Peri) - Small", price: "₹90", description: "Crisp potato fries dusted with signature fiery peri peri dust", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=300" },
-          { name: "French Fries (Plain) - Medium", price: "₹100", description: "Shareable portion of golden classic cut potato fries", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=300" },
-          { name: "French Fries (Peri Peri) - Medium", price: "₹110", description: "Shareable portion of golden crispy peri peri flavored fries", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=300" },
-          { name: "French Fries (Plain) - Large", price: "₹130", description: "Jumbo container of classic golden hot crisp salted fries", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=300" },
-          { name: "French Fries (Peri Peri) - Large", price: "₹140", description: "Jumbo container of crispy french fries dusted in hot peri peri spices", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=300" }
-        ]
-      },
-      {
-        title: "Special Combos",
-        label: "Best Value",
-        items: [
-          { name: "Super Pizza Combo", price: "₹220", description: "A hot single-serving Pizza + Crispy French Fries + Chilled Soft Drink", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=300" }
         ]
       }
     ]
@@ -405,7 +272,7 @@ const CHICKEN_SPECIALTIES_ITEMS = [
     name: "Chicken Dum (Half)",
     price: 120,
     description: "Perfect single-serving portion of our legendary Hyderabadi chicken dum biryani.",
-    image: "https://lh3.googleusercontent.com/aida/AP1WRLuyY_7qS62yMTPXJAhpaiYs7x-mywyoo_5GLSNmTW2YbDA7Yf7y4bHz9i-AmZVvIdpvp36mqKNic2HdXOg0hN_dG4p2j81IjbS5y7nJg_x67XvRuIAMHxeYRAxitPasmzwaaGaA9mCtTrD911N-JIiih06qo0UtozM2_WeZMnc3xUeHosORExcdE6mBeUKJAAztBtgVQXeAKIsw_GO1nAm_k6o9hsd;8_JF0Hv-aSTo0pg7BeXSB6X5usel"
+    image: "https://lh3.googleusercontent.com/aida/AP1WRLuyY_7qS62yMTPXJAhpaiYs7x-mywyoo_5GLSNmTW2YbDA7Yf7y4bHz9i-AmZVvIdpvp36mqKNic2HdXOg0hN_dG4p2j81IjbS5y7nJg_x67XvRuIAMHxeYRAxitPasmzwaaGaA9mCtTrD911N-JIiih06qo0UtozM2_WeZMnc3xUeHosORExcdE6mBeUKJAAztBtgVQXeAKIsw_GO1nAm_k6o9hsdj8_JF0Hv-aSTo0pg7BeXSB6X5usel"
   },
   {
     name: "Special Chicken Biryani",
@@ -496,6 +363,28 @@ const CHINESE_STARTER_ITEMS = [
   }
 ];
 
+// Pizza & Burger Carousel Slides � hoisted to module scope (previously redefined on every render)
+const PIZZA_BURGER_CAROUSEL_SLIDES = [
+  {
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew",
+    title: "Double Pepperoni Bliss",
+    badge: "Signature Series",
+    subtitle: "Gourmet artisanal pizza topped with loaded premium pepperoni and dynamic cheeses."
+  },
+  {
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg",
+    title: "Ultimate Angus Burger",
+    badge: "Chef's Choice",
+    subtitle: "Flame-grilled thick juicy Angus beef patty with cheddar and fresh brioche."
+  },
+  {
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ",
+    title: "Alfredo Chicken Penne",
+    badge: "Italian Classics",
+    subtitle: "Creamy classic Alfredo sauce tossed with tender chicken pieces and mushrooms."
+  }
+];
+
 export default function ShopView({
   shop,
   onBackToStreet
@@ -576,27 +465,6 @@ export default function ShopView({
   // 7. Pizza & Burger Carousel State
   const [pizzaBurgerCarouselIdx, setPizzaBurgerCarouselIdx] = useState(0);
 
-  const PIZZA_BURGER_CAROUSEL_SLIDES = [
-    {
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew",
-      title: "Double Pepperoni Bliss",
-      badge: "Signature Series",
-      subtitle: "Gourmet artisanal pizza topped with loaded premium pepperoni and dynamic cheeses."
-    },
-    {
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg",
-      title: "Ultimate Angus Burger",
-      badge: "Chef's Choice",
-      subtitle: "Flame-grilled thick juicy Angus beef patty with cheddar and fresh brioche."
-    },
-    {
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ",
-      title: "Alfredo Chicken Penne",
-      badge: "Italian Classics",
-      subtitle: "Creamy classic Alfredo sauce tossed with tender chicken pieces and mushrooms."
-    }
-  ];
-
   useEffect(() => {
     if (!isPizzaBurger) return;
     const interval = setInterval(() => {
@@ -651,7 +519,7 @@ export default function ShopView({
               {SHAKES_CAROUSEL_SLIDES.map((slide, sIdx) => (
                 <div key={sIdx} className="w-full h-full flex-shrink-0 relative group">
                   <img 
-                    className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105 carousel-image" 
+                    className="w-full h-full object-cover carousel-image transition-transform duration-700 ease-in-out group-hover:scale-105" 
                     src={slide.image} 
                     alt={slide.title} 
                     referrerPolicy="no-referrer"
@@ -1112,9 +980,9 @@ export default function ShopView({
   if (isPizzaBurger) {
     const pizzaItems = [
       { name: "Chicken Tandoori Pizza", price: 160, description: "Spiced tandoori chicken, mozzarella, bell peppers, onions", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
-      { name: "Chicken Peri Peri Pizza", price: 160, description: "Fiery peri peri chicken chunks, sliced jalapeños, onions", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
+      { name: "Chicken Peri Peri Pizza", price: 160, description: "Fiery peri peri chicken chunks, sliced jalape�os, onions", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
       { name: "Chicken BBQ Pizza", price: 160, description: "Smoky BBQ chicken, sweet corn, cilantro, red onion", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
-      { name: "Chicken Mexican Pizza", price: 160, description: "Spiced chicken, tomatoes, peppers, sweet corn, jalapeños", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
+      { name: "Chicken Mexican Pizza", price: 160, description: "Spiced chicken, tomatoes, peppers, sweet corn, jalape�os", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
       { name: "Veg Paneer Pizza", price: 150, description: "Fresh paneer cubes, capsicum, onion, green chillies", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: true },
       { name: "Veg Tandoori Pizza", price: 150, description: "Aromatic tandoori paneer, onions, golden corn, capsicum", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: true },
       { name: "Veg Peri Peri Pizza", price: 150, description: "Spiced veggies with fiery peri peri sauce drizzle", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: true }
@@ -1122,11 +990,11 @@ export default function ShopView({
 
     const burgerItems = [
       { name: "Chicken Schezwan Burger", price: 99, description: "Spicy Schezwan chicken patty with fresh lettuce and mayo", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: false },
-      { name: "Chicken Tandoori Burger", price: 99, description: "Clay-oven style chicken patty with local spices and crisp onion rings", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: false },
-      { name: "Chicken Peri Peri Burger", price: 99, description: "Spicy peri peri chicken breast with rich signature dressing", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: false },
-      { name: "Veg Tandoori Burger", price: 79, description: "Golden vegetable patty with aromatic tandoori masala and fresh tomatoes", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: true },
-      { name: "Veg Peri Peri Burger", price: 79, description: "Crispy veggie patty with zesty peri peri spices and signature cream", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: true },
-      { name: "Veg Schezwan Burger", price: 79, description: "Vibrant and spicy potato patty coated with premium Schezwan sauce", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: true }
+      { name: "Chicken Tandoori Burger", price: 99, description: "Grilled tandoori chicken patty, mint mayo, sliced onion", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: false },
+      { name: "Chicken Peri Peri Burger", price: 99, description: "Zesty peri-peri seasoned chicken patty, creamy mayo, lettuce", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: false },
+      { name: "Veg Tandoori Burger", price: 79, description: "Crispy veg patty, traditional tandoori sauce, onions, tomatoes", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: true },
+      { name: "Veg Peri Peri Burger", price: 79, description: "Spiced veggie patty, peri peri mayonnaise, crisp lettuce", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: true },
+      { name: "Veg Schezwan Burger", price: 79, description: "Crispy fried veggie patty drenched in hot schezwan sauce", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCDCBFffLYb1_VQxSgEhn7pupgfHhDIUtJ9jMuWG65vMwZzwE1p9Y70Wz_ImxEcux9RXsrenl5hpZhKho4_JQJxkZIioXFT3DLEqhQQr6UHVAn2yoBfwZxfsUIr8sWC8O6o_vEt9mUIvudxG_nl95tmtNC3OkxLO57VlwCtoKst6I4u7lIn6PKALGXjiC9cEKtdCkVRtIYCfqKCpL8imvq_t9qs_aWW1HivbQ-PNwZL9Mp8B1VnBRZscg", isVeg: true }
     ];
 
     const sandwichItems = [
@@ -1139,7 +1007,7 @@ export default function ShopView({
     const pastaItems = [
       { name: "Chicken White Pasta", price: 160, description: "Creamy cheesy white sauce with juicy chicken and Italian herbs", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: false },
       { name: "Chicken Red Pasta", price: 160, description: "Spicy tang red tomato sauce with chicken strips and melted mozzarella", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: false },
-      { name: "Veg White Pasta", price: 140, description: "Rich, decadent, creamy white béchamel sauce with vegetables", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: true },
+      { name: "Veg White Pasta", price: 140, description: "Rich, decadent, creamy white b�chamel sauce with vegetables", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: true },
       { name: "Veg Red Pasta", price: 140, description: "Fresh garlic tomato sauce with capsicum, olives, corn, and basil", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: true }
     ];
 
@@ -1236,7 +1104,7 @@ export default function ShopView({
                   <div key={sIdx} className="w-full h-full flex-shrink-0 relative">
                     <img 
                       alt={slide.title} 
-                      className="w-full h-full object-cover animate-fade-in" 
+                      className="w-full h-full object-cover carousel-image animate-fade-in" 
                       src={slide.image}
                       referrerPolicy="no-referrer"
                     />
@@ -1262,13 +1130,13 @@ export default function ShopView({
                   onClick={() => setPizzaBurgerCarouselIdx((prev) => (prev - 1 + PIZZA_BURGER_CAROUSEL_SLIDES.length) % PIZZA_BURGER_CAROUSEL_SLIDES.length)}
                   className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center text-[#a04100] shadow-sm hover:bg-white active:scale-90 transition-transform"
                 >
-                  <ChevronLeft className="h-4.5 w-4.5 stroke-[2.5]" />
+                  <ChevronLeft className="h-[18px] w-[18px] stroke-[2.5]" />
                 </button>
                 <button 
                   onClick={() => setPizzaBurgerCarouselIdx((prev) => (prev + 1) % PIZZA_BURGER_CAROUSEL_SLIDES.length)}
                   className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center text-[#a04100] shadow-sm hover:bg-white active:scale-90 transition-transform"
                 >
-                  <ChevronRight className="h-4.5 w-4.5 stroke-[2.5]" />
+                  <ChevronRight className="h-[18px] w-[18px] stroke-[2.5]" />
                 </button>
               </div>
 
@@ -1563,15 +1431,15 @@ export default function ShopView({
           <footer className="mt-16 text-center py-8">
             <div className="border-t border-neutral-200/50 pt-6 pb-4">
               <div className="flex items-center justify-center gap-2 text-[#ff6b00] mb-2">
-                <span className="text-red-500">❤️</span>
+                <span className="text-red-500">??</span>
                 <span className="font-headline font-extrabold text-sm italic">Thank you for visiting! Have a great meal!</span>
-                <span className="text-red-500">❤️</span>
+                <span className="text-red-500">??</span>
               </div>
               <p className="text-[#8e7164] text-[10px] font-bold uppercase tracking-widest mt-1">
-                Metro Street Food • Pizza &amp; Burger
+                Metro Street Food � Pizza &amp; Burger
               </p>
               <p className="text-neutral-400 text-[9px] mt-4 font-medium">
-                © 2026 Metro Street Food. All rights reserved.
+                � 2026 Metro Street Food. All rights reserved.
               </p>
             </div>
           </footer>
@@ -1616,7 +1484,7 @@ export default function ShopView({
                 <div key={sIdx} className="w-full h-full flex-shrink-0 relative">
                   <img 
                     alt={slide.title} 
-                    className="w-full h-full object-cover animate-fade-in carousel-image" 
+                    className="w-full h-full object-cover carousel-image animate-fade-in" 
                     src={slide.image}
                     referrerPolicy="no-referrer"
                   />
@@ -1631,30 +1499,6 @@ export default function ShopView({
                     <p className="text-white/80 text-xs mt-1 font-medium leading-relaxed">
                       {slide.subtitle}
                     </p>
-                    {slide.tagline && (
-                      <p className="text-[#ffed4a] text-xs font-bold mt-1 tracking-wide italic drop-shadow">
-                        "{slide.tagline}"
-                      </p>
-                    )}
-                    {slide.features && (
-                      <div className="flex flex-wrap gap-1.5 mt-2.5">
-                        {slide.features.map((feat, fIdx) => (
-                          <span 
-                            key={fIdx} 
-                            className="bg-black/50 backdrop-blur-md border border-white/10 px-2.5 py-0.5 rounded-full flex items-center gap-1 text-[8px] md:text-[9px] text-white/95 uppercase tracking-wider font-extrabold"
-                          >
-                            {feat.icon === "Clock" && <Clock className="h-2.5 w-2.5 text-amber-400" />}
-                            {feat.icon === "Leaf" && <Leaf className="h-2.5 w-2.5 text-emerald-400" />}
-                            {feat.icon === "Flame" && <Flame className="h-2.5 w-2.5 text-orange-400 animate-pulse" />}
-                            {feat.icon === "Award" && <Award className="h-2.5 w-2.5 text-yellow-400" />}
-                            {feat.icon === "Sparkles" && <Sparkles className="h-2.5 w-2.5 text-pink-400" />}
-                            {feat.icon === "Utensils" && <Utensils className="h-2.5 w-2.5 text-sky-400" />}
-                            {feat.icon === "ChefHat" && <ChefHat className="h-2.5 w-2.5 text-red-400" />}
-                            {feat.text}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
@@ -1666,13 +1510,13 @@ export default function ShopView({
                 onClick={() => setBiryaniCarouselIdx((prev) => (prev - 1 + BIRYANI_CAROUSEL_SLIDES.length) % BIRYANI_CAROUSEL_SLIDES.length)}
                 className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center text-[#a04100] shadow-sm hover:bg-white active:scale-90 transition-transform"
               >
-                <ChevronLeft className="h-4.5 w-4.5 stroke-[2.5]" />
+                <ChevronLeft className="h-[18px] w-[18px] stroke-[2.5]" />
               </button>
               <button 
                 onClick={() => setBiryaniCarouselIdx((prev) => (prev + 1) % BIRYANI_CAROUSEL_SLIDES.length)}
                 className="w-8 h-8 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center text-[#a04100] shadow-sm hover:bg-white active:scale-90 transition-transform"
               >
-                <ChevronRight className="h-4.5 w-4.5 stroke-[2.5]" />
+                <ChevronRight className="h-[18px] w-[18px] stroke-[2.5]" />
               </button>
             </div>
 
@@ -1889,7 +1733,7 @@ export default function ShopView({
                 </div>
               </div>
               <p className="text-neutral-400 text-[10px] mt-6 font-medium">
-                © 2026 Metro Street Food. All rights reserved.
+                � 2026 Metro Street Food. All rights reserved.
               </p>
             </div>
           </footer>
@@ -1901,7 +1745,7 @@ export default function ShopView({
 
   // If NOT Cafe/Shakes, show an elegant custom view for the other shops using same light design style
   if (!isCafe) {
-    const extraData = GENERIC_SHOPS_DATA[shop.id] || GENERIC_SHOPS_DATA["pizza_burger"];
+    const extraData = GENERIC_SHOPS_DATA[shop.id] || GENERIC_SHOPS_DATA["icecream&shakes"];
     return (
       <div className="min-h-screen bg-[#fbf9f9] text-[#1b1c1c] font-sans">
         {/* Simple clean Header */}
@@ -1915,7 +1759,7 @@ export default function ShopView({
             <span>Back</span>
           </button>
           <div className="flex items-center space-x-1.5 justify-center flex-grow pr-10">
-            <Utensils className="h-4.5 w-4.5" style={{ color: extraData.themeColor }} />
+            <Utensils className="h-[18px] w-[18px]" style={{ color: extraData.themeColor }} />
             <span className="font-headline font-extrabold text-lg" style={{ color: extraData.themeColor }}>
               {extraData.brandName}
             </span>
@@ -1997,7 +1841,7 @@ export default function ShopView({
             {CAROUSEL_SLIDES.map((slide, sIdx) => (
               <div key={sIdx} className="w-full h-full flex-shrink-0 relative">
                 <img 
-                  className="w-full h-full object-cover" 
+                  className="w-full h-full object-cover carousel-image" 
                   src={slide.image} 
                   alt={slide.title} 
                 />
@@ -2073,7 +1917,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-100 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCw9B1zYsLTmDw5zMSYO75BxhR66bt56BIbC6kXSdH3-jG_QT6MpXZ3T56WZTKV54uPGzlUdP889ez8zC8GRfN07akRHoyCmlXQXcQ70ciMr4a1lXdJ42BLo5c-Pr9vOtRD4YfVrEp_kokBBJA7ji5B9a0gM-ZjBhs6gFvUAhc2HfufBRzVz0WBghj58eJiILzJ7Nwzi0QrkDsRPCxJcDNM-6Z9QsFMbnP4PVXkDqzC3gDOoCOZNIg_Qg"
+                    src={chaiImg}
                     alt="Irani Chai Full"
                     referrerPolicy="no-referrer"
                   />
@@ -2090,7 +1934,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-100 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOaOYbi_adSG-c3oN2FmwbgALMgMDlUlZIQHFYoZsaOaNUI4ZWuKclFQt8IYhawQh3DNKCVrXNwvzv10SZ-0VB1wLkqIz1EMRo0yNIg8HVkhrrPo0PEqUzAezBBE1vn9e2hqWR90gGFtmjcyAG9QdLPeM_EtGN2RBapU-FmJnpKM-DD_1JrJJCyVGTYb93zr_eilUt9QB5eUm30INYKK5zpKjxdyvpKmiFWlEnA6mGyGKrCWY8GKKP7w"
+                    src={chaiImg}
                     alt="Irani Chai Single"
                     referrerPolicy="no-referrer"
                   />
@@ -2107,7 +1951,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-100 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Allam Bellam"
                     referrerPolicy="no-referrer"
                   />
@@ -2124,7 +1968,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-100 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Allam Chai"
                     referrerPolicy="no-referrer"
                   />
@@ -2141,7 +1985,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-100 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1563887167-f67fc26dc1e7?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Bellam Chai"
                     referrerPolicy="no-referrer"
                   />
@@ -2158,7 +2002,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-[#ff6b00]/10 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Metro Special Chai"
                     referrerPolicy="no-referrer"
                   />
@@ -2189,7 +2033,7 @@ export default function ShopView({
               <div className="col-span-2 relative group overflow-hidden rounded-[20px] shadow-lg aspect-[16/9] bg-neutral-100 border border-[#e3e2e2]/40">
                 <img 
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGq5yuSAy-NyvTXPpm408r2lJVRd0Qh3J3aRHb75iFkbtynqRBPkIgVB42aj2-090HK98g-x1nPT23_Jf7BGKPCSNS553i7deH3jwdl0xafqyn0KCsDGp6RboSwXrd6x-h7bGma7XlqiYUO7y7k1R96tdLIT5F_0-yaO8ImXBtYwnEJ-swbVlRfZ_t4ufNVKS93SKOisqhdOe9-G-sEskPB-XkZwDqAvqtONJQuM73eHigjcyIdnif-g"
+                  src={samosaImg}
                   alt="Samosa Plate"
                   referrerPolicy="no-referrer"
                 />
@@ -2210,7 +2054,7 @@ export default function ShopView({
                 <div className="h-[55%] w-full bg-[#efeded] overflow-hidden border-b border-neutral-100">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=300"
+                    src={biscuitsImg}
                     alt="Osmania Biscuits"
                     referrerPolicy="no-referrer"
                   />
@@ -2228,7 +2072,7 @@ export default function ShopView({
                 <div className="h-[55%] w-full bg-[#efeded] overflow-hidden border-b border-neutral-100">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1601050690597-df056fb4ce78?auto=format&fit=crop&q=80&w=300"
+                    src={samosaImg}
                     alt="Aloo Samosa"
                     referrerPolicy="no-referrer"
                   />
@@ -2244,7 +2088,7 @@ export default function ShopView({
                 <div className="h-[55%] w-full bg-[#efeded] overflow-hidden border-b border-neutral-100">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1608686207856-001b95cf60ca?auto=format&fit=crop&q=80&w=300"
+                    src={samosaImg}
                     alt="Egg Puff"
                     referrerPolicy="no-referrer"
                   />
@@ -2260,7 +2104,7 @@ export default function ShopView({
                 <div className="h-[55%] w-full bg-[#efeded] overflow-hidden border-b border-neutral-100">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=300"
+                    src={biscuitsImg}
                     alt="Cream Bun"
                     referrerPolicy="no-referrer"
                   />
@@ -2276,7 +2120,7 @@ export default function ShopView({
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded] border border-neutral-100 shadow-inner">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1541532713592-79a0317b6b77?auto=format&fit=crop&q=80&w=300"
+                    src={samosaImg}
                     alt="Curry Puff"
                     referrerPolicy="no-referrer"
                   />
@@ -2305,7 +2149,7 @@ export default function ShopView({
                 <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded]">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Badam Tea"
                     referrerPolicy="no-referrer"
                   />
@@ -2322,7 +2166,7 @@ export default function ShopView({
                 <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded]">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Pista Badam"
                     referrerPolicy="no-referrer"
                   />
@@ -2342,7 +2186,7 @@ export default function ShopView({
                   <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-[#efeded]">
                     <img 
                       className="w-full h-full object-cover" 
-                      src="https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&q=80&w=150"
+                      src={milkshakeImg}
                       alt="Rose Milk"
                       referrerPolicy="no-referrer"
                     />
@@ -2358,7 +2202,7 @@ export default function ShopView({
                   <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-[#efeded]">
                     <img 
                       className="w-full h-full object-cover" 
-                      src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=150"
+                      src={chaiImg}
                       alt="Coffee"
                       referrerPolicy="no-referrer"
                     />
@@ -2374,7 +2218,7 @@ export default function ShopView({
                   <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-[#efeded]">
                     <img 
                       className="w-full h-full object-cover" 
-                      src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?auto=format&fit=crop&q=80&w=150"
+                      src={milkshakeImg}
                       alt="Boost"
                       referrerPolicy="no-referrer"
                     />
@@ -2390,7 +2234,7 @@ export default function ShopView({
                   <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-[#efeded]">
                     <img 
                       className="w-full h-full object-cover" 
-                      src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=150"
+                      src={milkshakeImg}
                       alt="Horlicks"
                       referrerPolicy="no-referrer"
                     />
@@ -2408,7 +2252,7 @@ export default function ShopView({
                 <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-[#efeded]">
                   <img 
                     className="w-full h-full object-cover" 
-                    src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&q=80&w=300"
+                    src={chaiImg}
                     alt="Masala Dikashan"
                     referrerPolicy="no-referrer"
                   />
@@ -2468,3 +2312,4 @@ export default function ShopView({
     </div>
   );
 }
+

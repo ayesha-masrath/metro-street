@@ -1,28 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState} from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Award, Utensils } from "lucide-react";
+import bgimage from "../../images/bgimage.jpg";
 
 interface MetroStreetOverviewProps {
   onSelectShop: (shopId: string) => void;
 }
 
-const HUB_BACKGROUNDS = [
-  "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&q=80&w=1600",
-  "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&q=80&w=1600",
-  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=1600"
-];
+const HUB_BACKGROUNDS = [bgimage];
 
 export default function MetroStreetOverview({
   onSelectShop
 }: MetroStreetOverviewProps) {
   const [bgIndex, setBgIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBgIndex((prev) => (prev + 1) % HUB_BACKGROUNDS.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center py-12 px-4 bg-black">
@@ -88,12 +78,6 @@ export default function MetroStreetOverview({
               className="w-full sm:w-[calc(50%-6px)] py-3 px-5 rounded-xl border border-white/15 bg-white/5 backdrop-blur-md text-xs font-bold text-white tracking-wide hover:bg-[#C5A059]/15 hover:border-[#C5A059] active:scale-[0.98] transition duration-300"
             >
               Pizza & Burger
-            </button>
-            <button
-              onClick={() => onSelectShop("cricket")}
-              className="w-full sm:w-[calc(50%-6px)] py-3 px-5 rounded-xl border border-white/15 bg-gradient-to-r from-[#C5A059] to-[#F2D98E] text-xs font-bold text-slate-950 tracking-wide hover:opacity-95 active:scale-[0.98] transition duration-300"
-            >
-              Cricket Arena Booking
             </button>
           </div>
         </div>

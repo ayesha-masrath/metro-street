@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   MapPin 
@@ -7,16 +7,15 @@ import {
 import { SHOPS } from "./data";
 import ShopView from "./components/ShopView";
 import MetroStreetOverview from "./components/MetroStreetOverview";
-import CricketArenaBooking from "./components/CricketArenaBooking";
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>("street"); // 'street', 'cafe', 'icecream&shakes', 'biryani', 'pizza_burger', 'cricket'
+  const [activeTab, setActiveTab] = useState<string>("street"); // 'street', 'cafe', 'icecream&shakes', 'biryani', 'pizza_burger'
 
   // Handle URL deep links on load (e.g. ?shop=cafe)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const shopParam = params.get("shop");
-    if (shopParam && ["cafe", "icecream&shakes", "biryani", "pizza_burger", "cricket"].includes(shopParam)) {
+    if (shopParam && ["cafe", "icecream&shakes", "biryani", "pizza_burger"].includes(shopParam)) {
       setActiveTab(shopParam);
     }
   }, []);
@@ -26,7 +25,7 @@ export default function App() {
     setActiveTab(tabId);
     
     const baseUrl = window.location.origin + window.location.pathname;
-    if (["cafe", "icecream&shakes", "biryani", "pizza_burger", "cricket"].includes(tabId)) {
+    if (["cafe", "icecream&shakes", "biryani", "pizza_burger"].includes(tabId)) {
       window.history.pushState({}, "", `${baseUrl}?shop=${tabId}`);
     } else {
       window.history.pushState({}, "", baseUrl);
@@ -53,11 +52,6 @@ export default function App() {
               />
             )}
 
-            {activeTab === "cricket" && (
-              <CricketArenaBooking
-                onBack={() => handleSelectTab("street")}
-              />
-            )}
 
             {["cafe", "icecream&shakes", "biryani", "pizza_burger"].includes(activeTab) && (
               <ShopView
@@ -72,3 +66,4 @@ export default function App() {
     </div>
   );
 }
+
