@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
+import { useCart } from "../CartContext";
+
+import { getDetectedTable } from "../TableHelper";
+import { OrderableItem } from "../Types";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, Star, Coffee, Sparkles, Utensils, Award, Cookie, Layers, ChevronRight, Flame, Leaf, Clock, ChefHat, Search } from "lucide-react";
 import { ShopInfo } from "../data";
@@ -16,6 +20,100 @@ import biryaniImg from "../../images/chicken biryani.jpg";
 interface ShopViewProps {
   shop: ShopInfo;
   onBackToStreet: () => void;
+}
+
+type PortionSize = "regular" | "large";
+
+interface SizedOrderActionsProps {
+  baseId: string;
+  name: string;
+  image: string;
+  regularPrice: number;
+  largePrice: number;
+  regularLabel: string;
+  largeLabel: string;
+  buildItem: (item: {
+    id: string;
+    name: string;
+    price: number;
+    image: string;
+  }) => OrderableItem;
+  onAdd: (item: OrderableItem) => void;
+  onBuyNow: (item: OrderableItem) => void;
+}
+
+function SizedOrderActions({
+  baseId,
+  name,
+  image,
+  regularPrice,
+  largePrice,
+  regularLabel,
+  largeLabel,
+  buildItem,
+  onAdd,
+  onBuyNow,
+}: SizedOrderActionsProps) {
+  const [selectedSize, setSelectedSize] = useState<PortionSize>("regular");
+
+  const activePrice = selectedSize === "regular" ? regularPrice : largePrice;
+  const activeLabel = selectedSize === "regular" ? regularLabel : largeLabel;
+
+  const currentItem = buildItem({
+    id: `${baseId}-${selectedSize}`,
+    name: `${name} (${activeLabel})`,
+    price: activePrice,
+    image,
+  });
+
+  return (
+    <div className="mt-2 space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-bold uppercase tracking-wide text-[#8e7164]">
+          Choose size
+        </span>
+        <button
+          type="button"
+          onClick={() => setSelectedSize("regular")}
+          className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide transition ${
+            selectedSize === "regular"
+              ? "bg-[#ff6b00] text-white"
+              : "border border-[#e3e2e2] bg-white text-[#5a4136] hover:bg-[#f5f3f3]"
+          }`}
+        >
+          {regularLabel}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSelectedSize("large")}
+          className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide transition ${
+            selectedSize === "large"
+              ? "bg-[#ff6b00] text-white"
+              : "border border-[#e3e2e2] bg-white text-[#5a4136] hover:bg-[#f5f3f3]"
+          }`}
+        >
+          {largeLabel}
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => onAdd(currentItem)}
+          className="inline-flex items-center justify-center rounded-full border border-[#ff6b00]/20 bg-[#ff6b00]/8 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#a04100] transition hover:bg-[#ff6b00]/15"
+        >
+          Add to Cart
+        </button>
+        <button
+          type="button"
+          onClick={() => onBuyNow(currentItem)}
+          className="inline-flex items-center justify-center rounded-full bg-[#a04100] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white transition hover:opacity-95"
+        >
+          Buy Now
+        </button>
+      </div>
+    </div>
+  );
 }
 
 // 1. High-Impact Image Slider Data
@@ -66,13 +164,13 @@ const GENERIC_SHOPS_DATA: Record<
         items: [
           {
             name: "Strawberry Gelato Shake",
-            price: "₹120",
+            price: "?120",
             description: "Creamy vanilla gelato base infused with real fresh strawberry puree",
             image: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&q=80&w=600"
           },
           {
             name: "Belgian Dark Chocolate Thick Shake",
-            price: "₹140",
+            price: "?140",
             description: "Double-blend of 70% dark Belgian cocoa and chocolate ice cream",
             image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&q=80&w=600"
           }
@@ -84,7 +182,7 @@ const GENERIC_SHOPS_DATA: Record<
         items: [
           {
             name: "Nutella Bubble Waffle",
-            price: "₹160",
+            price: "?160",
             description: "Egg-rich warm bubble waffle drizzled with premium hazelnut spread",
             image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&q=80&w=600"
           }
@@ -363,7 +461,7 @@ const CHINESE_STARTER_ITEMS = [
   }
 ];
 
-// Pizza & Burger Carousel Slides � hoisted to module scope (previously redefined on every render)
+// Pizza & Burger Carousel Slides ï¿½ hoisted to module scope (previously redefined on every render)
 const PIZZA_BURGER_CAROUSEL_SLIDES = [
   {
     image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew",
@@ -485,6 +583,45 @@ export default function ShopView({
       element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  const { addToCart, openCart } = useCart();
+
+  const createCartItem = (item: {
+    id: string;
+    name: string;
+    price: number;
+    image: string;
+  }): OrderableItem => ({
+    ...item,
+    shopId: shop.id,
+    shopName: shop.name,
+  });
+
+
+  const handleBuyNow = (item: OrderableItem) => {
+    addToCart(item);
+    openCart();
+  };
+
+  const renderAddToCartButton = (item: OrderableItem, className = "mt-2") => (
+    <div className={`${className} flex flex-wrap gap-2`}>
+      <button
+        type="button"
+        onClick={() => addToCart(item)}
+        className="inline-flex items-center justify-center rounded-full border border-[#ff6b00]/20 bg-[#ff6b00]/8 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#a04100] transition hover:bg-[#ff6b00]/15"
+      >
+        Add to Cart
+      </button>
+      <button
+        type="button"
+        onClick={() => handleBuyNow(item)}
+        className="inline-flex items-center justify-center rounded-full bg-[#a04100] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white transition hover:opacity-95"
+      >
+        Buy Now
+      </button>
+    </div>
+  );
+
 
   // If Ice Cream & Shakes, show the highly custom immersive UI matching the HTML example perfectly
   if (isShakes) {
@@ -631,12 +768,20 @@ export default function ShopView({
                           referrerPolicy="no-referrer"
                         />
                       </div>
-                      <div className="flex-grow flex items-center justify-between min-w-0">
-                        <span className="font-headline font-bold text-[#1b1c1c] text-sm group-hover:text-[#a04100] transition-colors truncate">{item.name}</span>
-                        <div className="flex gap-2 flex-shrink-0 text-xs font-bold text-[#8e7164]">
-                          <span className="bg-neutral-50 px-1.5 py-0.5 rounded">R: ₹40</span>
-                          <span className="bg-orange-50/50 text-[#ff6b00] px-1.5 py-0.5 rounded">L: ₹80</span>
-                        </div>
+                      <div className="flex-grow min-w-0 flex flex-col justify-center">
+                        <span className="font-headline font-bold text-[#1b1c1c] text-sm group-hover:text-[#a04100] transition-colors truncate block">{item.name}</span>
+                        <SizedOrderActions
+                          baseId={shop.id + "-" + item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-classic-scoop"}
+                          name={item.name}
+                          image={item.image}
+                          regularPrice={40}
+                          largePrice={80}
+                          regularLabel="Regular"
+                          largeLabel="Large"
+                          buildItem={createCartItem}
+                          onAdd={addToCart}
+                          onBuyNow={handleBuyNow}
+                        />
                       </div>
                     </div>
                   ))}
@@ -660,12 +805,20 @@ export default function ShopView({
                           referrerPolicy="no-referrer"
                         />
                       </div>
-                      <div className="flex-grow flex items-center justify-between min-w-0">
-                        <span className="font-headline font-bold text-[#1b1c1c] text-sm group-hover:text-[#a04100] transition-colors truncate">{item.name}</span>
-                        <div className="flex gap-2 flex-shrink-0 text-xs font-bold text-[#8e7164]">
-                          <span className="bg-neutral-50 px-1.5 py-0.5 rounded">R: ₹50</span>
-                          <span className="bg-orange-50/50 text-[#ff6b00] px-1.5 py-0.5 rounded">L: ₹100</span>
-                        </div>
+                      <div className="flex-grow min-w-0 flex flex-col justify-center">
+                        <span className="font-headline font-bold text-[#1b1c1c] text-sm group-hover:text-[#a04100] transition-colors truncate block">{item.name}</span>
+                        <SizedOrderActions
+                          baseId={shop.id + "-" + item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-premium-scoop"}
+                          name={item.name}
+                          image={item.image}
+                          regularPrice={50}
+                          largePrice={100}
+                          regularLabel="Regular"
+                          largeLabel="Large"
+                          buildItem={createCartItem}
+                          onAdd={addToCart}
+                          onBuyNow={handleBuyNow}
+                        />
                       </div>
                     </div>
                   ))}
@@ -679,7 +832,6 @@ export default function ShopView({
                     <Sparkles className="h-3.5 w-3.5 text-amber-600" />
                     Extra Toppings
                   </span>
-                  <span className="font-headline font-extrabold text-xs text-amber-600 bg-amber-100/50 px-2.5 py-0.5 rounded-full">+₹10 Each</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {ICE_CREAM_TOPPINGS.map((topping, idx) => (
@@ -714,10 +866,18 @@ export default function ShopView({
                       </div>
                       <div className="flex-grow min-w-0">
                         <span className="font-headline font-bold text-xs text-[#1b1c1c] block truncate">{item.name}</span>
-                        <div className="flex gap-2 mt-1 text-[10px] text-[#8e7164] font-extrabold">
-                          <span className="bg-stone-50 px-1 py-0.5 rounded">Shake: ₹100</span>
-                          <span className="bg-orange-50 text-[#ff6b00] px-1 py-0.5 rounded">Thick: ₹150</span>
-                        </div>
+                        <SizedOrderActions
+                          baseId={`${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                          name={item.name}
+                          image={item.image}
+                          regularPrice={100}
+                          largePrice={150}
+                          regularLabel="Shake"
+                          largeLabel="Thick"
+                          buildItem={createCartItem}
+                          onAdd={addToCart}
+                          onBuyNow={handleBuyNow}
+                        />
                       </div>
                     </div>
                   ))}
@@ -738,10 +898,18 @@ export default function ShopView({
                       </div>
                       <div className="flex-grow min-w-0">
                         <span className="font-headline font-bold text-xs text-[#1b1c1c] block truncate">{item.name}</span>
-                        <div className="flex gap-2 mt-1 text-[10px] text-[#8e7164] font-extrabold">
-                          <span className="bg-stone-50 px-1 py-0.5 rounded">Shake: ₹170</span>
-                          <span className="bg-orange-50 text-[#ff6b00] px-1 py-0.5 rounded">Thick: ₹220</span>
-                        </div>
+                        <SizedOrderActions
+                          baseId={`${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                          name={item.name}
+                          image={item.image}
+                          regularPrice={170}
+                          largePrice={220}
+                          regularLabel="Shake"
+                          largeLabel="Thick"
+                          buildItem={createCartItem}
+                          onAdd={addToCart}
+                          onBuyNow={handleBuyNow}
+                        />
                       </div>
                     </div>
                   ))}
@@ -762,10 +930,18 @@ export default function ShopView({
                       </div>
                       <div className="flex-grow min-w-0">
                         <span className="font-headline font-bold text-xs text-[#1b1c1c] block truncate">{item.name}</span>
-                        <div className="flex gap-2 mt-1 text-[10px] text-[#8e7164] font-extrabold">
-                          <span className="bg-stone-50 px-1 py-0.5 rounded">Shake: ₹170</span>
-                          <span className="bg-orange-50 text-[#ff6b00] px-1 py-0.5 rounded">Thick: ₹220</span>
-                        </div>
+                        <SizedOrderActions
+                          baseId={`${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                          name={item.name}
+                          image={item.image}
+                          regularPrice={170}
+                          largePrice={220}
+                          regularLabel="Shake"
+                          largeLabel="Thick"
+                          buildItem={createCartItem}
+                          onAdd={addToCart}
+                          onBuyNow={handleBuyNow}
+                        />
                       </div>
                     </div>
                   ))}
@@ -786,10 +962,18 @@ export default function ShopView({
                       </div>
                       <div className="flex-grow min-w-0">
                         <span className="font-headline font-bold text-xs text-[#1b1c1c] block truncate">{item.name}</span>
-                        <div className="flex gap-2 mt-1 text-[10px] text-[#8e7164] font-extrabold">
-                          <span className="bg-stone-50 px-1 py-0.5 rounded">Shake: ₹200</span>
-                          <span className="bg-orange-50 text-[#ff6b00] px-1 py-0.5 rounded">Thick: ₹250</span>
-                        </div>
+                        <SizedOrderActions
+                          baseId={`${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                          name={item.name}
+                          image={item.image}
+                          regularPrice={200}
+                          largePrice={250}
+                          regularLabel="Shake"
+                          largeLabel="Thick"
+                          buildItem={createCartItem}
+                          onAdd={addToCart}
+                          onBuyNow={handleBuyNow}
+                        />
                       </div>
                     </div>
                   ))}
@@ -817,7 +1001,6 @@ export default function ShopView({
                       </div>
                       <div className="flex-grow min-w-0">
                         <span className="font-headline font-extrabold text-[#1b1c1c] text-xs block">{item.name}</span>
-                        <span className="font-headline font-extrabold text-[#a04100] text-sm block mt-1">₹{item.price}</span>
                       </div>
                     </div>
                   ))}
@@ -828,7 +1011,6 @@ export default function ShopView({
               <div className="space-y-4 pt-2">
                 <div className="flex justify-between items-center bg-stone-100 px-4 py-2 rounded-xl">
                   <span className="font-headline font-bold text-xs text-[#8e7164]">Brownie Shakes</span>
-                  <span className="font-headline font-extrabold text-xs text-[#ff6b00]">Shake ₹200 | Thick ₹240</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {BROWNIE_SHAKES.map((item, idx) => (
@@ -839,8 +1021,6 @@ export default function ShopView({
                       <div className="flex-grow min-w-0">
                         <span className="font-headline font-extrabold text-[#1b1c1c] text-xs block truncate">{item.name}</span>
                         <div className="flex gap-2 mt-1.5 text-[10px] text-[#8e7164] font-extrabold">
-                          <span className="bg-stone-50 px-1.5 py-0.5 rounded">Shake: ₹200</span>
-                          <span className="bg-orange-50 text-[#ff6b00] px-1.5 py-0.5 rounded">Thick: ₹240</span>
                         </div>
                       </div>
                     </div>
@@ -864,7 +1044,6 @@ export default function ShopView({
                   <div>
                     <div className="flex justify-between items-center mb-4 border-b border-neutral-200 pb-2">
                       <h4 className="font-headline font-bold text-sm text-[#1b1c1c]">Classic Selection</h4>
-                      <span className="text-[10px] font-extrabold text-[#ff6b00]">Single ₹80 | Double ₹150</span>
                     </div>
                     <div className="space-y-3.5">
                       {CLASSIC_WAFFLES_DATA.map((item, idx) => (
@@ -875,8 +1054,6 @@ export default function ShopView({
                           <div className="flex-grow min-w-0">
                             <span className="font-headline font-bold text-[#1b1c1c] text-xs block truncate">{item.name}</span>
                             <div className="flex gap-2.5 mt-0.5 text-[9px] text-[#8e7164] font-bold">
-                              <span>Single: ₹80</span>
-                              <span className="text-[#ff6b00]">Double: ₹150</span>
                             </div>
                           </div>
                         </div>
@@ -888,7 +1065,6 @@ export default function ShopView({
                   <div>
                     <div className="flex justify-between items-center mb-4 border-b border-neutral-200 pb-2">
                       <h4 className="font-headline font-bold text-sm text-[#a04100]">Choco Lust (Premium)</h4>
-                      <span className="text-[10px] font-extrabold text-[#ff6b00]">Single ₹100 | Double ₹180</span>
                     </div>
                     <div className="space-y-3.5">
                       {CHOCO_LUST_WAFFLES_DATA.map((item, idx) => (
@@ -899,8 +1075,6 @@ export default function ShopView({
                           <div className="flex-grow min-w-0">
                             <span className="font-headline font-bold text-[#1b1c1c] text-xs block truncate">{item.name}</span>
                             <div className="flex gap-2.5 mt-0.5 text-[9px] text-[#8e7164] font-bold">
-                              <span>Single: ₹100</span>
-                              <span className="text-[#ff6b00]">Double: ₹180</span>
                             </div>
                           </div>
                         </div>
@@ -924,7 +1098,6 @@ export default function ShopView({
               <div className="space-y-4">
                 <div className="flex justify-between items-center bg-[#f5f3f3] px-4 py-2 rounded-xl">
                   <span className="font-headline font-bold text-xs text-[#8e7164]">Mint Refreshers</span>
-                  <span className="font-headline font-extrabold text-xs text-[#ff6b00]">₹99 Each</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {MINT_REFRESHERS_DATA.map((item, idx) => (
@@ -939,7 +1112,6 @@ export default function ShopView({
                       <div className="flex-grow min-w-0 sm:w-full">
                         <h5 className="font-headline font-bold text-[#1b1c1c] text-sm truncate">{item.name}</h5>
                         <p className="text-[10px] text-[#8e7164] mt-0.5 font-medium">Mint Refresher</p>
-                        <div className="font-headline font-extrabold text-[#a04100] text-sm mt-2">₹{item.price}</div>
                       </div>
                     </div>
                   ))}
@@ -962,7 +1134,6 @@ export default function ShopView({
                       <div className="flex-grow min-w-0 sm:w-full">
                         <h5 className="font-headline font-bold text-[#1b1c1c] text-sm truncate">{item.name}</h5>
                         <p className="text-[10px] text-[#8e7164] mt-0.5 font-medium">Fruit Infusion</p>
-                        <div className="font-headline font-extrabold text-[#a04100] text-sm mt-2">₹{item.price}</div>
                       </div>
                     </div>
                   ))}
@@ -980,9 +1151,9 @@ export default function ShopView({
   if (isPizzaBurger) {
     const pizzaItems = [
       { name: "Chicken Tandoori Pizza", price: 160, description: "Spiced tandoori chicken, mozzarella, bell peppers, onions", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
-      { name: "Chicken Peri Peri Pizza", price: 160, description: "Fiery peri peri chicken chunks, sliced jalape�os, onions", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
+      { name: "Chicken Peri Peri Pizza", price: 160, description: "Fiery peri peri chicken chunks, sliced jalapeï¿½os, onions", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
       { name: "Chicken BBQ Pizza", price: 160, description: "Smoky BBQ chicken, sweet corn, cilantro, red onion", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
-      { name: "Chicken Mexican Pizza", price: 160, description: "Spiced chicken, tomatoes, peppers, sweet corn, jalape�os", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
+      { name: "Chicken Mexican Pizza", price: 160, description: "Spiced chicken, tomatoes, peppers, sweet corn, jalapeï¿½os", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: false },
       { name: "Veg Paneer Pizza", price: 150, description: "Fresh paneer cubes, capsicum, onion, green chillies", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: true },
       { name: "Veg Tandoori Pizza", price: 150, description: "Aromatic tandoori paneer, onions, golden corn, capsicum", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: true },
       { name: "Veg Peri Peri Pizza", price: 150, description: "Spiced veggies with fiery peri peri sauce drizzle", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCzpT4BUQ5IAH1YeQ_4M0MCcQbEQbBvfgJ6viTcxpI1RddAErtDqjPpjRezCcBpuEGUUop4n_dnw70oXztNBl8SVtFPrq7rTIAd6QybYlEEC-ylvExkyD7wcXG9rFGt_NzwrQncXccTbYpuzjJFvNdCkA2gj9UhA6AE6uSaBqcVP0rPfmbYVcOFkzjsyzYg-E4L_vwfI5kN9fx8rawUIsMpC_HAkXjg1s2s_sBVZyokiqHrEfY3cby2ew", isVeg: true }
@@ -1007,7 +1178,7 @@ export default function ShopView({
     const pastaItems = [
       { name: "Chicken White Pasta", price: 160, description: "Creamy cheesy white sauce with juicy chicken and Italian herbs", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: false },
       { name: "Chicken Red Pasta", price: 160, description: "Spicy tang red tomato sauce with chicken strips and melted mozzarella", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: false },
-      { name: "Veg White Pasta", price: 140, description: "Rich, decadent, creamy white b�chamel sauce with vegetables", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: true },
+      { name: "Veg White Pasta", price: 140, description: "Rich, decadent, creamy white bï¿½chamel sauce with vegetables", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: true },
       { name: "Veg Red Pasta", price: 140, description: "Fresh garlic tomato sauce with capsicum, olives, corn, and basil", image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCvPpvptDUsVYeBGrC-JHAWC-XWd8krjClamnEJeaOt8ho2TMHisvcKIQvuQpBUdoiZDIuBrsJh9IOwk2FE2YNxIhPQLvUMy2Sa0TBB3v4P7lyaNBJQQBvgpIzAPXlvJK5oOdoxoYVEioBrQYaZQmM5j68yBEs1OOORIb6JLYL4ws5TcGzcgvQAuLMKVXRueEGBYQl1b0_ExDhaYOdcYuAL2Rpu0RJdAZLmsf2IjX-TpeHvq686njkyQQ", isVeg: true }
     ];
 
@@ -1242,7 +1413,6 @@ export default function ShopView({
                               {item.name}
                             </h4>
                             <span className="text-[#ff6b00] font-headline font-extrabold text-xs flex-shrink-0">
-                              ₹{item.price}
                             </span>
                           </div>
                           <p className="text-[10px] text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
@@ -1255,6 +1425,7 @@ export default function ShopView({
                             {item.isVeg ? "Vegetarian" : "Non-Veg"}
                           </span>
                         </div>
+                        {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: "image" in item ? (item.image as string) : shop.bannerImage }), "mt-3") }
                       </div>
                     </div>
                   ))}
@@ -1298,7 +1469,6 @@ export default function ShopView({
                               {item.name}
                             </h4>
                             <span className="text-[#ff6b00] font-headline font-extrabold text-xs flex-shrink-0">
-                              ₹{item.price}
                             </span>
                           </div>
                           <p className="text-[10px] text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
@@ -1311,6 +1481,7 @@ export default function ShopView({
                             {item.isVeg ? "Vegetarian" : "Non-Veg"}
                           </span>
                         </div>
+                        {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: "image" in item ? (item.image as string) : shop.bannerImage }), "mt-3") }
                       </div>
                     </div>
                   ))}
@@ -1349,7 +1520,6 @@ export default function ShopView({
                               {item.name}
                             </h4>
                             <span className="text-[#ff6b00] font-headline font-extrabold text-xs flex-shrink-0">
-                              ₹{item.price}
                             </span>
                           </div>
                           <p className="text-[10px] text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
@@ -1362,6 +1532,7 @@ export default function ShopView({
                             {item.isVeg ? "Vegetarian" : "Non-Veg"}
                           </span>
                         </div>
+                        {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: "image" in item ? (item.image as string) : shop.bannerImage }), "mt-3") }
                       </div>
                     </div>
                   ))}
@@ -1405,7 +1576,6 @@ export default function ShopView({
                               {item.name}
                             </h4>
                             <span className="text-[#ff6b00] font-headline font-extrabold text-xs flex-shrink-0">
-                              ₹{item.price}
                             </span>
                           </div>
                           <p className="text-[10px] text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
@@ -1418,6 +1588,7 @@ export default function ShopView({
                             {item.isVeg ? "Vegetarian" : "Non-Veg"}
                           </span>
                         </div>
+                        {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: "image" in item ? (item.image as string) : shop.bannerImage }), "mt-3") }
                       </div>
                     </div>
                   ))}
@@ -1436,10 +1607,10 @@ export default function ShopView({
                 <span className="text-red-500">??</span>
               </div>
               <p className="text-[#8e7164] text-[10px] font-bold uppercase tracking-widest mt-1">
-                Metro Street Food � Pizza &amp; Burger
+                Metro Street Food ï¿½ Pizza &amp; Burger
               </p>
               <p className="text-neutral-400 text-[9px] mt-4 font-medium">
-                � 2026 Metro Street Food. All rights reserved.
+                ï¿½ 2026 Metro Street Food. All rights reserved.
               </p>
             </div>
           </footer>
@@ -1586,12 +1757,12 @@ export default function ShopView({
                       </span>
                       <div className="flex-grow border-b border-dotted border-neutral-100 mx-2.5 mb-1 group-hover:border-[#a04100]/30 transition-colors" />
                       <span className="font-headline font-black text-[#a04100] text-sm flex-shrink-0">
-                        ₹{item.price}
                       </span>
                     </div>
                     <p className="text-[11px] text-neutral-500 mt-1 line-clamp-2">
                       {item.description}
                     </p>
+                    {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: item.image }), "mt-3") }
                   </div>
                 </div>
               ))}
@@ -1623,12 +1794,12 @@ export default function ShopView({
                       </span>
                       <div className="flex-grow border-b border-dotted border-neutral-100 mx-2.5 mb-1 group-hover:border-[#a04100]/30 transition-colors" />
                       <span className="font-headline font-black text-[#a04100] text-sm flex-shrink-0">
-                        ₹{item.price}
                       </span>
                     </div>
                     <p className="text-[11px] text-neutral-500 mt-1 line-clamp-2">
                       {item.description}
                     </p>
+                    {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: item.image }), "mt-3") }
                   </div>
                 </div>
               ))}
@@ -1666,12 +1837,12 @@ export default function ShopView({
                           </span>
                           <div className="flex-grow border-b border-dotted border-neutral-100 mx-1.5 mb-1 group-hover:border-[#a04100]/30 transition-colors" />
                           <span className="font-headline font-extrabold text-[#a04100] text-xs flex-shrink-0">
-                            ₹{item.price}
                           </span>
                         </div>
                         <p className="text-[10px] text-neutral-400 mt-0.5 line-clamp-1">
                           {item.description}
                         </p>
+                        {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: item.image }), "mt-2") }
                       </div>
                     </div>
                   ))}
@@ -1701,12 +1872,12 @@ export default function ShopView({
                           </span>
                           <div className="flex-grow border-b border-dotted border-neutral-100 mx-1.5 mb-1 group-hover:border-[#a04100]/30 transition-colors" />
                           <span className="font-headline font-extrabold text-[#a04100] text-xs flex-shrink-0">
-                            ₹{item.price}
                           </span>
                         </div>
                         <p className="text-[10px] text-neutral-400 mt-0.5 line-clamp-1">
                           {item.description}
                         </p>
+                        {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: item.price, image: item.image }), "mt-2") }
                       </div>
                     </div>
                   ))}
@@ -1733,7 +1904,7 @@ export default function ShopView({
                 </div>
               </div>
               <p className="text-neutral-400 text-[10px] mt-6 font-medium">
-                � 2026 Metro Street Food. All rights reserved.
+                ï¿½ 2026 Metro Street Food. All rights reserved.
               </p>
             </div>
           </footer>
@@ -1794,8 +1965,11 @@ export default function ShopView({
                       <h4 className="font-headline font-semibold text-sm text-[#1b1c1c]">{item.name}</h4>
                       <p className="text-xs text-neutral-500 mt-0.5">{item.description}</p>
                     </div>
-                    <div className="font-headline font-extrabold text-sm" style={{ color: extraData.themeColor }}>
-                      {item.price}
+                    <div className="flex flex-col items-end gap-2">
+                      <div className="font-headline font-extrabold text-sm" style={{ color: extraData.themeColor }}>
+                        {item.price}
+                      </div>
+                      {renderAddToCartButton(createCartItem({ id: `${shop.id}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: item.name, price: Number(item.price.replace(/[^0-9]/g, "")), image: item.image }), "mt-0") }
                     </div>
                   </div>
                 ))}
@@ -1925,8 +2099,8 @@ export default function ShopView({
                 <div className="flex-grow">
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Irani Chai (Full)</h4>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Classic Hyderabadi brew</p>
+                        {renderAddToCartButton(createCartItem({ id: shop.id + "-irani-chai-full", name: "Irani Chai (Full)", price: 20, image: chaiImg }), "mt-2") }
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-base">₹20</div>
               </div>
 
               {/* Card 2: Irani Chai (Single) */}
@@ -1942,8 +2116,8 @@ export default function ShopView({
                 <div className="flex-grow">
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Irani Chai (Single)</h4>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Half portion</p>
+                        {renderAddToCartButton(createCartItem({ id: shop.id + "-irani-chai-single", name: "Irani Chai (Single)", price: 15, image: chaiImg }), "mt-2") }
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-base">₹15</div>
               </div>
 
               {/* Card 3: Allam Bellam */}
@@ -1960,7 +2134,6 @@ export default function ShopView({
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Allam Bellam</h4>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Ginger &amp; Jaggery Tea</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-base">₹25</div>
               </div>
 
               {/* Card 4: Allam Chai */}
@@ -1977,7 +2150,6 @@ export default function ShopView({
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Allam Chai</h4>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Spiced Ginger Brew</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-base">₹20</div>
               </div>
 
               {/* Card 5: Bellam Chai */}
@@ -1994,7 +2166,6 @@ export default function ShopView({
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Bellam Chai</h4>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Traditional Jaggery Tea</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-base">₹20</div>
               </div>
 
               {/* Card 6: Metro Special Chai Highlight */}
@@ -2014,7 +2185,6 @@ export default function ShopView({
                   </div>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Signature milk cardamom brew</p>
                 </div>
-                <div className="text-[#ff6b00] font-headline font-extrabold text-base">₹20</div>
               </div>
 
             </div>
@@ -2045,7 +2215,6 @@ export default function ShopView({
                     </span>
                     <h4 className="font-headline font-extrabold text-base leading-tight">Samosa (Plate)</h4>
                   </div>
-                  <span className="text-[#ffdbcc] font-headline font-black text-lg">₹20</span>
                 </div>
               </div>
 
@@ -2062,7 +2231,6 @@ export default function ShopView({
                 <div className="p-3.5 flex flex-col justify-between flex-grow">
                   <h4 className="font-headline font-extrabold text-[#1b1c1c] text-xs leading-snug">Osmania Biscuits</h4>
                   <div className="text-[#a04100] font-headline font-black text-xs pt-1">
-                    ₹5 <span className="text-[#5a4136]/50 text-[10px] font-semibold">/pc</span>
                   </div>
                 </div>
               </div>
@@ -2079,7 +2247,6 @@ export default function ShopView({
                 </div>
                 <div className="p-3.5 flex flex-col justify-between flex-grow">
                   <h4 className="font-headline font-extrabold text-[#1b1c1c] text-xs leading-snug">Aloo Samosa</h4>
-                  <div className="text-[#a04100] font-headline font-black text-xs pt-1">₹20</div>
                 </div>
               </div>
 
@@ -2095,7 +2262,6 @@ export default function ShopView({
                 </div>
                 <div className="p-3.5 flex flex-col justify-between flex-grow">
                   <h4 className="font-headline font-extrabold text-[#1b1c1c] text-xs leading-snug">Egg Puff</h4>
-                  <div className="text-[#a04100] font-headline font-black text-xs pt-1">₹25</div>
                 </div>
               </div>
 
@@ -2111,7 +2277,6 @@ export default function ShopView({
                 </div>
                 <div className="p-3.5 flex flex-col justify-between flex-grow">
                   <h4 className="font-headline font-extrabold text-[#1b1c1c] text-xs leading-snug">Cream Bun</h4>
-                  <div className="text-[#a04100] font-headline font-black text-xs pt-1">₹20</div>
                 </div>
               </div>
 
@@ -2129,7 +2294,6 @@ export default function ShopView({
                   <h4 className="font-headline font-extrabold text-[#1b1c1c] text-sm leading-tight">Curry Puff</h4>
                   <p className="text-xs text-[#5a4136]/70 mt-0.5 font-medium">Spiced vegetable & potato stuffing</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-black text-sm">₹25</div>
               </div>
 
             </div>
@@ -2158,7 +2322,6 @@ export default function ShopView({
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Badam Tea</h4>
                   <p className="text-xs text-[#5a4136]/60 font-medium">Nutty &amp; Flavorful Almond Tea</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-sm">₹25</div>
               </div>
 
               {/* Pista Badam */}
@@ -2175,7 +2338,6 @@ export default function ShopView({
                   <h4 className="font-headline font-bold text-[#1b1c1c] text-sm leading-tight">Pista Badam</h4>
                   <p className="text-xs text-[#5a4136]/60 font-medium">Exotic Almond &amp; Pistachio Blend</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-sm">₹25</div>
               </div>
 
               {/* Grid block */}
@@ -2193,7 +2355,6 @@ export default function ShopView({
                   </div>
                   <div className="flex-grow min-w-0">
                     <span className="font-headline font-bold text-[#1b1c1c] text-xs block truncate">Rose Milk</span>
-                    <span className="text-[#a04100] font-headline font-extrabold text-xs">₹25</span>
                   </div>
                 </div>
 
@@ -2209,7 +2370,6 @@ export default function ShopView({
                   </div>
                   <div className="flex-grow min-w-0">
                     <span className="font-headline font-bold text-[#1b1c1c] text-xs block truncate">Coffee</span>
-                    <span className="text-[#a04100] font-headline font-extrabold text-xs">₹25</span>
                   </div>
                 </div>
 
@@ -2225,7 +2385,6 @@ export default function ShopView({
                   </div>
                   <div className="flex-grow min-w-0">
                     <span className="font-headline font-bold text-[#1b1c1c] text-xs block truncate">Boost</span>
-                    <span className="text-[#a04100] font-headline font-extrabold text-xs">₹25</span>
                   </div>
                 </div>
 
@@ -2241,7 +2400,6 @@ export default function ShopView({
                   </div>
                   <div className="flex-grow min-w-0">
                     <span className="font-headline font-bold text-[#1b1c1c] text-xs block truncate">Horlicks</span>
-                    <span className="text-[#a04100] font-headline font-extrabold text-xs">₹25</span>
                   </div>
                 </div>
 
@@ -2261,7 +2419,6 @@ export default function ShopView({
                   <h4 className="font-headline font-bold text-[#5a4136] text-sm leading-tight italic">Masala Dikashan</h4>
                   <p className="text-xs text-[#5a4136]/60 font-medium">Dark spiced herbal infusion</p>
                 </div>
-                <div className="text-[#a04100] font-headline font-extrabold text-sm">₹15</div>
               </div>
 
             </div>
@@ -2288,7 +2445,6 @@ export default function ShopView({
                 </div>
 
                 <div className="flex items-baseline gap-2 pt-1">
-                  <span className="text-2xl font-headline font-black text-[#ff6b00]">₹30</span>
                   <span className="text-white/40 text-[10px] font-bold uppercase tracking-wider">Best Seller</span>
                 </div>
               </div>
@@ -2312,4 +2468,16 @@ export default function ShopView({
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
 

@@ -1,41 +1,65 @@
-﻿import React, { useState, useEffect } from "react";
+﻿import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  MapPin 
-} from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 import { SHOPS } from "./data";
 import ShopView from "./components/ShopView";
 import MetroStreetOverview from "./components/MetroStreetOverview";
+import { useCart } from "./CartContext";
+import { getDetectedTable } from "./TableHelper";
+import { DEFAULT_WHATSAPP_NUMBER } from "./WhatsAppHelper";
+
+const CartDrawer = lazy(() => import("./components/CartDrawer"));
+const ORDERING_SHOP_IDS = ["cafe", "icecream&shakes", "biryani", "pizza_burger"];
+const OWNER_WHATSAPP_NUMBER = DEFAULT_WHATSAPP_NUMBER;
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>("street"); // 'street', 'cafe', 'icecream&shakes', 'biryani', 'pizza_burger'
+  const [activeTab, setActiveTab] = useState<string>("street");
+  const [detectedTable, setDetectedTable] = useState<string>(() => getDetectedTable(window.location.search));
+  const { cartCount, openCart, successMessage } = useCart();
 
-  // Handle URL deep links on load (e.g. ?shop=cafe)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const shopParam = params.get("shop");
-    if (shopParam && ["cafe", "icecream&shakes", "biryani", "pizza_burger"].includes(shopParam)) {
+    if (shopParam && ORDERING_SHOP_IDS.includes(shopParam)) {
       setActiveTab(shopParam);
     }
+    setDetectedTable(getDetectedTable(window.location.search));
   }, []);
 
-  // Update URL query parameters on tab change (enabling shareable shop links)
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const shopParam = params.get("shop");
+      setDetectedTable(getDetectedTable(window.location.search));
+      setActiveTab(shopParam && ORDERING_SHOP_IDS.includes(shopParam) ? shopParam : "street");
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   const handleSelectTab = (tabId: string) => {
     setActiveTab(tabId);
-    
-    const baseUrl = window.location.origin + window.location.pathname;
-    if (["cafe", "icecream&shakes", "biryani", "pizza_burger"].includes(tabId)) {
-      window.history.pushState({}, "", `${baseUrl}?shop=${tabId}`);
+
+    const url = new URL(window.location.href);
+    if (ORDERING_SHOP_IDS.includes(tabId)) {
+      url.searchParams.set("shop", tabId);
     } else {
-      window.history.pushState({}, "", baseUrl);
+      url.searchParams.delete("shop");
     }
+    window.history.pushState({}, "", `${url.pathname}${url.search}`);
+    setDetectedTable(getDetectedTable(url.search));
   };
+
+  const ownerNumber = useMemo(() => OWNER_WHATSAPP_NUMBER, []);
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5] font-sans flex flex-col justify-between">
-      
-      {/* Main Body Content stage */}
+      <div className="fixed left-1/2 top-3 z-[60] -translate-x-1/2 rounded-full border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur-md">
+        Table {detectedTable}
+      </div>
+
       <main className="flex-1 w-full">
         <AnimatePresence mode="wait">
           <motion.div
@@ -52,8 +76,7 @@ export default function App() {
               />
             )}
 
-
-            {["cafe", "icecream&shakes", "biryani", "pizza_burger"].includes(activeTab) && (
+            {ORDERING_SHOP_IDS.includes(activeTab) && (
               <ShopView
                 shop={SHOPS[activeTab]}
                 onBackToStreet={() => handleSelectTab("street")}
@@ -63,7 +86,34 @@ export default function App() {
         </AnimatePresence>
       </main>
 
+      <button
+        type="button"
+        onClick={openCart}
+        className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 rounded-full bg-[#ff6b00] px-4 py-3 text-sm font-extrabold text-white shadow-xl transition hover:opacity-95"
+      >
+        <div className="relative">
+          <ShoppingCart className="h-4 w-4" />
+          {cartCount > 0 && (
+            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-black text-[#a04100]">
+              {cartCount}
+            </span>
+          )}
+        </div>
+        Cart
+      </button>
+
+      {successMessage && (
+        <div className="fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-[#1b1c1c] px-4 py-2 text-xs font-bold text-white shadow-lg">
+          {successMessage}
+        </div>
+      )}
+
+      <Suspense fallback={null}>
+        <CartDrawer detectedTable={detectedTable} ownerNumber={ownerNumber} />
+      </Suspense>
     </div>
   );
 }
+
+
 
