@@ -1,6 +1,6 @@
 import { CartItem } from "../types/Types";
 
-export const DEFAULT_WHATSAPP_NUMBER = "7981678436";
+export const DEFAULT_WHATSAPP_NUMBER = "7989042522";
 
 const RUPEE = "";
 
