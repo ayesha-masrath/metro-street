@@ -1,7 +1,7 @@
 import React, { useState} from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Award, Utensils } from "lucide-react";
-import bgimage from "../../images/bgimage.jpg";
+import bgimage from "../../images/home/bgimage.jpg";
 
 interface MetroStreetOverviewProps {
   onSelectShop: (shopId: string) => void;
@@ -119,3 +119,5 @@ export default function MetroStreetOverview({
     </div>
   );
 }
+
+

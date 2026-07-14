@@ -1,12 +1,14 @@
-﻿import React, { useState } from "react";
+ import React, { useMemo, useState } from "react";
 import { X } from "lucide-react";
-import { useCart } from "../CartContext";
-import { buildWhatsAppOrderMessage, buildWhatsAppUrl, formatCurrency } from "../WhatsAppHelper";
+import { useCart } from "../../context/CartContext";
+import { buildWhatsAppOrderMessage, buildWhatsAppUrl, formatCurrency } from "../../helpers/WhatsAppHelper";
+import { generateNextOrderId } from "../../helpers/OrderHelper";
 import CartItem from "./CartItem";
 
+
 interface CartDrawerProps {
-  detectedTable: string;
   ownerNumber: string;
+  onDoneToStreet: () => void;
 }
 
 async function copyTextToClipboard(text: string) {
@@ -42,7 +44,7 @@ async function copyTextToClipboard(text: string) {
   return copied;
 }
 
-export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerProps) {
+export default function CartDrawer({ ownerNumber, onDoneToStreet }: CartDrawerProps) {
   const {
     cartItems,
     cartCount,
@@ -56,22 +58,61 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
     specialInstructions,
     setSpecialInstructions,
   } = useCart();
+
   const [copyMessage, setCopyMessage] = useState<string>("");
   const [orderMessage, setOrderMessage] = useState<string>("");
+
+  const [customerName, setCustomerName] = useState<string>("");
+  const [mobileNumber, setMobileNumber] = useState<string>("");
+  const [customerNameError, setCustomerNameError] = useState<string>("");
+
+  const [successModalOpen, setSuccessModalOpen] = useState<boolean>(false);
+  const [placedOrderId, setPlacedOrderId] = useState<string>("");
+  const [placedOrderName, setPlacedOrderName] = useState<string>("");
+  const [placedOrderTotal, setPlacedOrderTotal] = useState<number>(0);
+
+
+
+  const canPlaceOrder = useMemo(() => cartItems.length > 0, [cartItems.length]);
 
   if (!isCartOpen) {
     return null;
   }
 
+  const resetOrderUI = () => {
+    setCopyMessage("");
+    setOrderMessage("");
+    setCustomerNameError("");
+    setSuccessModalOpen(false);
+    setPlacedOrderId("");
+    setPlacedOrderName("");
+    setPlacedOrderTotal(0);
+  };
+
   const handleOrderOnWhatsApp = async () => {
+    const name = customerName.trim();
+    if (!name) {
+      setCustomerNameError("Please enter your Customer Name to place the order.");
+      return;
+    }
+
+    if (cartItems.length === 0) return;
+
+    const orderId = generateNextOrderId();
+
     const message = buildWhatsAppOrderMessage({
+      orderId,
+      customerName: name,
+      mobileNumber,
       cartItems,
-      detectedTable,
-      specialInstructions,
     });
 
-    setOrderMessage(message);
+    const totalAmount = cartItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
+    setOrderMessage(message);
+    setPlacedOrderId(orderId);
+    setPlacedOrderName(name);
+    setPlacedOrderTotal(totalAmount);
     const copied = await copyTextToClipboard(message);
     const whatsappUrl = buildWhatsAppUrl(ownerNumber, message);
 
@@ -84,12 +125,12 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
         ? `Order successful. WhatsApp details copied for ${ownerNumber}.`
         : `Order successful. WhatsApp details are ready below for ${ownerNumber}.`,
     );
+
+    setSuccessModalOpen(true);
   };
 
   const handleCopyOrderMessage = async () => {
-    if (!orderMessage) {
-      return;
-    }
+    if (!orderMessage) return;
 
     const copied = await copyTextToClipboard(orderMessage);
     setCopyMessage(
@@ -107,11 +148,12 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
         aria-label="Close cart"
         onClick={closeCart}
       />
+
       <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-[#fbf9f9] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#e3e2e2]/60 px-5 py-4">
           <div>
             <h2 className="font-headline text-lg font-extrabold text-[#a04100]">Your Cart</h2>
-            <p className="text-xs font-semibold text-[#8e7164]">Table {detectedTable}</p>
+            <p className="text-xs font-semibold text-[#8e7164]">Customer-based ordering</p>
           </div>
           <button
             type="button"
@@ -144,6 +186,42 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
               ))}
             </div>
           )}
+
+          <div className="mt-5 space-y-3">
+            <div className="rounded-2xl border border-[#e3e2e2]/50 bg-white p-4 shadow-sm">
+              <label htmlFor="customer-name" className="font-headline text-sm font-bold text-[#1b1c1c]">
+                Customer Name <span className="text-[#ff6b00]">*</span>
+              </label>
+              <input
+                id="customer-name"
+                value={customerName}
+                onChange={(e) => {
+                  setCustomerName(e.target.value);
+                  if (customerNameError) setCustomerNameError("");
+                }}
+                placeholder="Enter your name"
+                className={`mt-3 w-full rounded-xl border bg-[#fbf9f9] px-3 py-2 text-sm text-[#1b1c1c] outline-none transition placeholder:text-[#8e7164]/70 focus:border-[#ff6b00] ${
+                  customerNameError ? "border-rose-400" : "border-[#e3e2e2]"
+                }`}
+              />
+              {customerNameError ? (
+                <div className="mt-2 text-xs font-bold text-rose-600">{customerNameError}</div>
+              ) : null}
+            </div>
+
+            <div className="rounded-2xl border border-[#e3e2e2]/50 bg-white p-4 shadow-sm">
+              <label htmlFor="mobile-number" className="font-headline text-sm font-bold text-[#1b1c1c]">
+                Mobile Number (Optional)
+              </label>
+              <input
+                id="mobile-number"
+                value={mobileNumber}
+                onChange={(e) => setMobileNumber(e.target.value)}
+                placeholder="e.g. 9876543210"
+                className="mt-3 w-full rounded-xl border border-[#e3e2e2] bg-[#fbf9f9] px-3 py-2 text-sm text-[#1b1c1c] outline-none transition placeholder:text-[#8e7164]/70 focus:border-[#ff6b00]"
+              />
+            </div>
+          </div>
 
           <div className="mt-5 rounded-2xl border border-[#e3e2e2]/50 bg-white p-4 shadow-sm">
             <label
@@ -189,6 +267,60 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
               </pre>
             </div>
           )}
+
+          {successModalOpen ? (
+            <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
+              <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0A0A0A] p-5 md:p-6 shadow-2xl">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-2xl">✅</div>
+                    <h3 className="mt-2 font-headline text-lg font-extrabold text-white">
+                      Order Placed Successfully
+                    </h3>
+                    <div className="mt-3 space-y-2 text-sm font-semibold text-[#E5E5E5]">
+                      <div>
+                        <span className="text-[#8e7164]">Order ID:</span>{" "}
+                        <span className="text-white">{placedOrderId}</span>
+                      </div>
+
+                    </div>
+
+                    <p className="mt-4 text-xs font-bold text-[#8e7164]">
+                      Please save this Order ID for reference.
+                    </p>
+
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSuccessModalOpen(false)}
+                    className="rounded-full border border-white/15 bg-white/5 p-2 text-xs font-extrabold text-white hover:bg-white/10"
+                    aria-label="Close"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-5 flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearCart();
+                      setCustomerName("");
+                      setMobileNumber("");
+                      setCustomerNameError("");
+                      resetOrderUI();
+                      closeCart();
+                      onDoneToStreet();
+                    }}
+                    className="flex-1 rounded-xl bg-[#ff6b00] px-4 py-3 text-sm font-extrabold text-white transition hover:opacity-95"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <div className="border-t border-[#e3e2e2]/60 bg-white px-5 py-4">
@@ -214,6 +346,10 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
                 clearCart();
                 setCopyMessage("");
                 setOrderMessage("");
+                setCustomerName("");
+                setMobileNumber("");
+                setCustomerNameError("");
+                resetOrderUI();
               }}
               className="flex-1 rounded-xl border border-[#e3e2e2] px-4 py-3 text-sm font-bold text-[#5a4136] transition hover:bg-[#f5f3f3]"
             >
@@ -222,7 +358,7 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
             <button
               type="button"
               onClick={handleOrderOnWhatsApp}
-              disabled={cartItems.length === 0}
+              disabled={!canPlaceOrder}
               className="flex-[1.3] rounded-xl bg-[#ff6b00] px-4 py-3 text-sm font-extrabold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Buy Now
@@ -233,7 +369,4 @@ export default function CartDrawer({ detectedTable, ownerNumber }: CartDrawerPro
     </div>
   );
 }
-
-
-
 

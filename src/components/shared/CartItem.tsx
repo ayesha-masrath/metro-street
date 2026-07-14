@@ -1,7 +1,7 @@
 import React, { memo } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { CartItem as CartItemType } from "../Types";
-import { formatCurrency } from "../WhatsAppHelper";
+import { CartItem as CartItemType } from "../../types/Types";
+import { formatCurrency } from "../../helpers/WhatsAppHelper";
 
 interface CartItemProps {
   item: CartItemType;
@@ -65,3 +65,4 @@ function CartItemComponent({
 const CartItem = memo(CartItemComponent);
 
 export default CartItem;
+

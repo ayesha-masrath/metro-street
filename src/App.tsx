@@ -1,22 +1,32 @@
-﻿import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ShoppingCart } from "lucide-react";
 
+
 import { SHOPS } from "./data";
 import ShopView from "./components/ShopView";
-import MetroStreetOverview from "./components/MetroStreetOverview";
-import { useCart } from "./CartContext";
-import { getDetectedTable } from "./TableHelper";
-import { DEFAULT_WHATSAPP_NUMBER } from "./WhatsAppHelper";
+import MetroStreetOverview from "./components/home/MetroStreetOverview";
+import { useCart } from "./context/CartContext";
+import { DEFAULT_WHATSAPP_NUMBER } from "./helpers/WhatsAppHelper";
 
-const CartDrawer = lazy(() => import("./components/CartDrawer"));
+
+
+const CartDrawer = lazy(() => import("./components/shared/CartDrawer"));
 const ORDERING_SHOP_IDS = ["cafe", "icecream&shakes", "biryani", "pizza_burger"];
 const OWNER_WHATSAPP_NUMBER = DEFAULT_WHATSAPP_NUMBER;
 
+function getPathname(): string {
+  if (typeof window === "undefined") return "/";
+  return window.location.pathname || "/";
+}
+
+
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>("street");
-  const [detectedTable, setDetectedTable] = useState<string>(() => getDetectedTable(window.location.search));
-  const { cartCount, openCart, successMessage } = useCart();
+  const pathname = getPathname();
+
+  const { cartCount, openCart, successMessage, closeCart } = useCart();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -24,20 +34,20 @@ export default function App() {
     if (shopParam && ORDERING_SHOP_IDS.includes(shopParam)) {
       setActiveTab(shopParam);
     }
-    setDetectedTable(getDetectedTable(window.location.search));
   }, []);
+
 
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
       const shopParam = params.get("shop");
-      setDetectedTable(getDetectedTable(window.location.search));
       setActiveTab(shopParam && ORDERING_SHOP_IDS.includes(shopParam) ? shopParam : "street");
     };
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
+
 
   const handleSelectTab = (tabId: string) => {
     setActiveTab(tabId);
@@ -49,17 +59,20 @@ export default function App() {
       url.searchParams.delete("shop");
     }
     window.history.pushState({}, "", `${url.pathname}${url.search}`);
-    setDetectedTable(getDetectedTable(url.search));
   };
 
   const ownerNumber = useMemo(() => OWNER_WHATSAPP_NUMBER, []);
 
+  const onDoneToStreet = () => {
+    closeCart();
+    window.history.pushState({}, "", "/");
+    setActiveTab("street");
+  };
+
+
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5] font-sans flex flex-col justify-between">
-      <div className="fixed left-1/2 top-3 z-[60] -translate-x-1/2 rounded-full border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-bold tracking-wide text-white backdrop-blur-md">
-        Table {detectedTable}
-      </div>
-
       <main className="flex-1 w-full">
         <AnimatePresence mode="wait">
           <motion.div
@@ -70,17 +83,10 @@ export default function App() {
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="h-full"
           >
-            {activeTab === "street" && (
-              <MetroStreetOverview
-                onSelectShop={handleSelectTab}
-              />
-            )}
+            {activeTab === "street" && <MetroStreetOverview onSelectShop={handleSelectTab} />}
 
             {ORDERING_SHOP_IDS.includes(activeTab) && (
-              <ShopView
-                shop={SHOPS[activeTab]}
-                onBackToStreet={() => handleSelectTab("street")}
-              />
+              <ShopView shop={SHOPS[activeTab]} onBackToStreet={() => handleSelectTab("street")} />
             )}
           </motion.div>
         </AnimatePresence>
@@ -109,11 +115,11 @@ export default function App() {
       )}
 
       <Suspense fallback={null}>
-        <CartDrawer detectedTable={detectedTable} ownerNumber={ownerNumber} />
+        <CartDrawer ownerNumber={ownerNumber} onDoneToStreet={onDoneToStreet} />
       </Suspense>
+
+
     </div>
   );
 }
-
-
 

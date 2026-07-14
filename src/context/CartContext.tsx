@@ -6,7 +6,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { CartItem, OrderableItem } from "./Types";
+import { CartItem, OrderableItem } from "../types/Types";
 
 interface CartContextValue {
   cartItems: CartItem[];
@@ -182,3 +182,4 @@ export function useCart() {
 
   return context;
 }
+
